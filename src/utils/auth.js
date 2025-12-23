@@ -1,18 +1,18 @@
-const TOKEN_KEY = 'auth_token';
-
+// Deprecated: Clerk now manages authentication and session tokens.
+// This module is kept to avoid breaking imports; do not store tokens manually.
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  return null;
 }
 
-export function setToken(token) {
-  localStorage.setItem(TOKEN_KEY, token);
+export function setToken() {
+  return undefined;
 }
 
 export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
+  return undefined;
 }
 
 export function isAuthenticated() {
-  return Boolean(getToken());
+  return false;
 }
 
