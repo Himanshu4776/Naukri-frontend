@@ -167,8 +167,9 @@ button:disabled,
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  padding: 20px;
+  /* account for body padding so centering is visually centered */
+  min-height: calc(100vh - 40px);
+  padding: 20px 0;
 }
 
 .auth-card {
@@ -178,6 +179,10 @@ button:disabled,
   padding: 40px;
   width: 100%;
   max-width: 450px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .auth-card h1 {
@@ -277,7 +282,6 @@ button:disabled,
 
 .btn-secondary:hover {
   background: #5a6268;
-}
   font-size: 14px;
   margin-top: 15px;
   padding: 10px;

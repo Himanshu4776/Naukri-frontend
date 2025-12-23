@@ -292,6 +292,8 @@ function ChatPage() {
 3. Try refreshing the page`;
         } else if (errorMsg.includes('401') || errorMsg.includes('Unauthorized')) {
           errorMsg = 'Authentication failed. Please try logging out and back in.';
+          await signOut();
+          navigate('/auth', { replace: true });
         } else if (errorMsg.includes('500')) {
           errorMsg = 'Server error. Please check the backend server logs.';
         }
