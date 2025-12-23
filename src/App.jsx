@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { SignedIn, SignedOut } from '@clerk/clerk-react';
 import AuthPage from './pages/AuthPage.jsx';
 import ChatPage from './pages/ChatPage.jsx';
+import StartPage from './pages/StartPage.jsx';
 
 function App() {
   return (
@@ -12,7 +13,8 @@ function App() {
         element={
           <>
             <SignedIn>
-              <ChatPage />
+              {/* <ChatPage /> */}
+              <StartPage />
             </SignedIn>
             <SignedOut>
               <Navigate to="/auth" replace />

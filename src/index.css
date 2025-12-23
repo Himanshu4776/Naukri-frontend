@@ -308,7 +308,7 @@ button:disabled,
 }
 
 .logout-btn {
-  position: absolute;
+  /* position: absolute; */
   top: 20px;
   right: 20px;
   padding: 10px 20px;
@@ -325,3 +325,98 @@ button:disabled,
   background: #c82333;
 }
 
+.top-right {
+  float: right;
+}
+
+/* Start page header */
+.start-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+}
+
+.app-header h2 {
+  color: #fff;
+  font-size: 20px;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.welcome-text {
+  color: rgba(255,255,255,0.9);
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.header-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Ensure float doesn't interfere with new header layout */
+.top-right {
+  float: none;
+}
+
+/* Profile card */
+.profile-card {
+  background: rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  color: #fff;
+  box-shadow: 0 6px 30px rgba(0,0,0,0.25);
+}
+
+.profile-card h3 {
+  margin: 0 0 8px 0;
+}
+
+.profile-card .muted {
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 12px;
+}
+
+.profile-card .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.profile-card .form-group label {
+  color: #eee;
+  font-size: 13px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.profile-card .form-group input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: #fff;
+}
+
+.profile-card .form-group input::placeholder {
+  color: rgba(255,255,255,0.5);
+}

@@ -93,5 +93,14 @@ export async function getNaukriCredentials(getAuthToken) {
   });
 }
 
+export async function saveProfileAnswers(body, getAuthToken) {
+  return request('/api/profile-answers', {
+    method: 'POST',
+    body,
+    auth: true,
+    getAuthToken
+  });
+}
+
 export default request;
 
