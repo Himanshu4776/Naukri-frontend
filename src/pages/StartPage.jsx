@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, useUser } from '@clerk/clerk-react';
-import { API_BASE_URL } from '../config.js';
-import { saveNaukriCredentials, getNaukriCredentials } from '../services/api.js';
-import { saveProfileAnswers } from '../services/api.js';
-import request from '../services/api.js';
+import request, { saveNaukriCredentials, getNaukriCredentials } from '../services/api.js';
+import { useAutomation } from '../contexts/AutomationContext.jsx';
+import ChatPage from './ChatPage.jsx';
 
-function StartPage() {
+function StartPage({ status }) {
 	const navigate = useNavigate();
 	const { getToken, signOut, isSignedIn } = useAuth();
 	const { user } = useUser();
@@ -22,26 +21,33 @@ function StartPage() {
 		setLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${message}`]);
 	};
 
+	const { setRunning } = useAutomation();
+
+	const getAuthTokenSafe = async () => {
+		try {
+			return await getToken({ template: 'Joga-Bonito' });
+		} catch (err) {
+			try {
+				return await getToken();
+			} catch (noTemplateErr) {
+				console.error('Failed to obtain auth token:', noTemplateErr);
+				return null;
+			}
+		}
+	};
+
+	const authFailedHandler = async () => {
+		addLog('Authentication failed. Please login again.', 'error');
+		await signOut();
+		navigate('/auth', { replace: true });
+	};
+
 	const handleStartAutomation = async () => {
 		addLog('Starting automation...', 'info');
 		try {
-			let token = null;
-			try {
-				token = await getToken({ template: 'Joga-Bonito' });
-			} catch (err) {
-				console.warn('Failed to get token with template, trying without template:', err);
-				try {
-					token = await getToken();
-				} catch (noTemplateErr) {
-					console.error('Failed to get token without template:', noTemplateErr);
-					addLog('Authentication failed. Please login again.', 'error');
-					await signOut();
-					navigate('/auth', { replace: true });
-					return;
-				}
-			}
+			const token = await getAuthTokenSafe();
 			if (!token) {
-				addLog('No auth token available.', 'error');
+				authFailedHandler();
 				return;
 			}
 			const payload = {
@@ -59,6 +65,7 @@ function StartPage() {
 			});
 			if (ok) {
 				addLog('Automation started successfully', 'info');
+				setRunning(true);
 			} else {
 				addLog(`Failed to start automation: ${data?.detail || status}`, 'error');
 				if (status === 401) {
@@ -75,23 +82,9 @@ function StartPage() {
 	const handleLoginApi = async () => {
 		addLog('Calling login API...', 'info');
 		try {
-			let token = null;
-			try {
-				token = await getToken({ template: 'Joga-Bonito' });
-			} catch (err) {
-				console.warn('Failed to get token with template, trying without template:', err);
-				try {
-					token = await getToken();
-				} catch (noTemplateErr) {
-					console.error('Failed to get token without template:', noTemplateErr);
-					addLog('Authentication failed. Please login again.', 'error');
-					await signOut();
-					navigate('/auth', { replace: true });
-					return;
-				}
-			}
+			const token = await getAuthTokenSafe();
 			if (!token) {
-				addLog('No auth token available.', 'error');
+				authFailedHandler();
 				return;
 			}
 			const { ok, status, data } = await request('/api/login', {
@@ -117,23 +110,9 @@ function StartPage() {
 	const handleStopAutomation = async () => {
 		addLog('Stopping automation...', 'info');
 		try {
-			let token = null;
-			try {
-				token = await getToken({ template: 'Joga-Bonito' });
-			} catch (err) {
-				console.warn('Failed to get token with template, trying without template:', err);
-				try {
-					token = await getToken();
-				} catch (noTemplateErr) {
-					console.error('Failed to get token without template:', noTemplateErr);
-					addLog('Authentication failed. Please login again.', 'error');
-					await signOut();
-					navigate('/auth', { replace: true });
-					return;
-				}
-			}
+			const token = await getAuthTokenSafe();
 			if (!token) {
-				addLog('No auth token available.', 'error');
+				authFailedHandler();
 				return;
 			}
 			const { ok, status, data } = await request('/api/stop', {
@@ -143,6 +122,7 @@ function StartPage() {
 			});
 			if (ok) {
 				addLog('Automation stopped successfully', 'info');
+				setRunning(false);
 			} else {
 				addLog(`Failed to stop automation: ${data?.detail || status}`, 'error');
 				if (status === 401) {
@@ -163,20 +143,7 @@ function StartPage() {
 
 	const checkCredentials = async () => {
 		try {
-			let token = null;
-			try {
-				token = await getToken({ template: 'Joga-Bonito' });
-			} catch (err) {
-				console.warn('Failed to get token with Joga-Bonito template, trying without template:', err);
-				try {
-					token = await getToken();
-				} catch (noTemplateErr) {
-					console.error('Failed to get token without template:', noTemplateErr);
-					credentialsErrorUtil();
-					return;
-				}
-			}
-
+			const token = await getAuthTokenSafe();
 			if (!token) {
 				console.warn('No token available, showing credentials form as fallback');
 				credentialsErrorUtil();
@@ -211,35 +178,18 @@ function StartPage() {
 		setCredentialsError('');
 
 		try {
-			let token = null;
-			try {
-				token = await getToken({ template: 'Joga-Bonito' });
-			} catch (err) {
-				console.warn('Failed to get token with Joga-Bonito template, trying without template:', err);
-				try {
-					token = await getToken();
-				} catch (noTemplateErr) {
-					console.error('Failed to get token without template:', noTemplateErr);
-					setCredentialsError('Authentication failed. Please try logging out and back in.');
-					setCredentialsLoading(false);
-					return;
-				}
-			}
-
+			const token = await getAuthTokenSafe();
 			if (!token) {
-				setCredentialsError('Not authenticated. Please try logging out and back in.');
+				setCredentialsError('Authentication failed. Please try logging out and back in.');
 				setCredentialsLoading(false);
 				return;
 			}
 
-			console.log('Saving credentials to:', `${API_BASE_URL}/api/naukri-credentials`);
 			const { ok, data, status } = await saveNaukriCredentials(
 				credentialsForm.email,
 				credentialsForm.password,
 				async () => token
 			);
-
-			console.log('Save credentials response:', { ok, status, data });
 
 			if (ok) {
 				setHasCredentials(true);
@@ -314,6 +264,8 @@ function StartPage() {
 					</button>
 				</div>
 			</div>
+			{status && <div className="automation-status">Automation Status: {status}</div>}
+			{status && <ChatPage />}
 			{showCredentialsForm && (
 				<div className="credentials-form-overlay">
 					<div className="credentials-form-card">

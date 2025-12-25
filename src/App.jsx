@@ -3,6 +3,7 @@ import { SignedIn, SignedOut } from '@clerk/clerk-react';
 import AuthPage from './pages/AuthPage.jsx';
 import ChatPage from './pages/ChatPage.jsx';
 import StartPage from './pages/StartPage.jsx';
+import { useAutomation } from './contexts/AutomationContext.jsx';
 
 function App() {
   return (
@@ -13,8 +14,7 @@ function App() {
         element={
           <>
             <SignedIn>
-              {/* <ChatPage /> */}
-              <StartPage />
+              <AppRoot />
             </SignedIn>
             <SignedOut>
               <Navigate to="/auth" replace />
@@ -28,4 +28,14 @@ function App() {
 }
 
 export default App;
+
+function AppRoot() {
+  const { running } = useAutomation();
+  return (
+    <div>
+      <StartPage status={running} />
+      {/* {running && <ChatPage />} */}
+    </div>
+  );
+}
 
