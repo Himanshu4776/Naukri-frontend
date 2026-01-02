@@ -16,6 +16,14 @@ function StartPage({ status }) {
 	const [credentialsLoading, setCredentialsLoading] = useState(false);
 	const [credentialsError, setCredentialsError] = useState('');
 
+	// Dynamic fields for automation
+	const [keywordsInput, setKeywordsInput] = useState('');
+	const [experienceYears, setExperienceYears] = useState('');
+	const [minExperience, setMinExperience] = useState('');
+	const [maxExperience, setMaxExperience] = useState('');
+	const [locationsInput, setLocationsInput] = useState('');
+	const [validationErrors, setValidationErrors] = useState({});
+
 
 	const addLog = (message, type = 'info') => {
 		setLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${message}`]);
@@ -44,6 +52,26 @@ function StartPage({ status }) {
 
 	const handleStartAutomation = async () => {
 		addLog('Starting automation...', 'info');
+
+		// Client-side validation: ensure required fields are present and valid
+		const parsedKeywords = (keywordsInput || '').split(',').map(k => k.trim()).filter(Boolean);
+		const minExpNum = Number(minExperience);
+		const maxExpNum = Number(maxExperience);
+		const expYearsNum = Number(experienceYears);
+		const errors = {};
+
+		if (!parsedKeywords.length) errors.keywords = 'Please provide at least one keyword.';
+		if (!locationsInput || !locationsInput.trim()) errors.locations = 'Please provide at least one location.';
+		if (isNaN(expYearsNum) || experienceYears === '') errors.experience_years = 'Please provide a valid experience value.';
+		if (isNaN(minExpNum) || isNaN(maxExpNum)) errors.experience_range = 'Provide valid min and max experience.';
+		if (!errors.experience_range && minExpNum > maxExpNum) errors.experience_range = 'Min experience cannot be greater than max experience.';
+
+		if (Object.keys(errors).length) {
+			setValidationErrors(errors);
+			addLog('Cannot start automation — fix form errors.', 'error');
+			return;
+		}
+		setValidationErrors({});
 		try {
 			const token = await getAuthTokenSafe();
 			if (!token) {
@@ -51,12 +79,21 @@ function StartPage({ status }) {
 				return;
 			}
 			const payload = {
-				keywords: ['java'],
-				experience_years: 3,
-				locations: 'Bengaluru, Kolkata, Hyderabad, Pune',
-				min_experience: 1,
-				max_experience: 4
+				keywords: keywordsInput
+					.split(',')
+					.map((k) => k.trim())
+					.filter(Boolean),
+				experience_years: Number(experienceYears) || 3,
+				locations: locationsInput,
+				min_experience: Number(minExperience) || 1,
+				max_experience: Number(maxExperience) || 4
 			};
+
+			// Validate min/max experience
+			if (payload.min_experience > payload.max_experience) {
+				addLog('Min experience cannot be greater than max experience.', 'error');
+				return;
+			}
 			const { ok, status, data } = await request('/api/start', {
 				method: 'POST',
 				body: payload,
@@ -220,6 +257,22 @@ function StartPage({ status }) {
 		}
 	};
 
+	// Live form validation (used to disable Start button)
+	const parsedKeywordsLive = (keywordsInput || '').split(',').map(k => k.trim()).filter(Boolean);
+	const minExpNumLive = Number(minExperience);
+	const maxExpNumLive = Number(maxExperience);
+	const expYearsNumLive = Number(experienceYears);
+	const formValid = (
+		parsedKeywordsLive.length > 0 &&
+		locationsInput && locationsInput.trim() !== '' &&
+		!isNaN(expYearsNumLive) && expYearsNumLive >= 0 &&
+		!isNaN(minExpNumLive) && minExpNumLive >= 0 &&
+		!isNaN(maxExpNumLive) && maxExpNumLive >= 0 &&
+		minExpNumLive <= maxExpNumLive
+	);
+	console.log(formValid, parsedKeywordsLive, locationsInput, expYearsNumLive, minExpNumLive, maxExpNumLive);
+	
+
 	return (
 		<div className="start-page">
 			<header className="app-header">
@@ -252,14 +305,88 @@ function StartPage({ status }) {
 				</div>
 			</header>
 			<div className="main-content">
+				<div className="automation-fields" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', alignItems: 'start', marginBottom: '1rem', marginTop: '1rem' }}>
+					<div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+						<label style={{ fontWeight: 600, textHeight: '1.2em' }}>Keywords</label>
+						<input
+							type="text"
+							value={keywordsInput}
+							onChange={(e) => setKeywordsInput(e.target.value)}
+							placeholder="e.g. java, python, react"
+							style={{ padding: '8px 10px', borderRadius: 6, border: '1px solid #d0d7de' }}
+						/>
+							<small style={{ color: '#000000' }}>Comma-separated keywords used for job search</small>
+							{validationErrors.keywords && (
+								<div style={{ color: 'crimson', marginTop: 6 }}>{validationErrors.keywords}</div>
+							)}
+					</div>
+
+					<div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+						<label style={{ fontWeight: 600 }}>Experience (years)</label>
+						<input
+							type="number"
+							required
+							min={0}
+							value={experienceYears}
+							placeholder='e.g. 3'
+							onChange={(e) => setExperienceYears(e.target.value)}
+							style={{ padding: '8px 10px', borderRadius: 6, border: '1px solid #d0d7de', width: '100%' }}
+						/>
+							{validationErrors.experience_years && (
+								<div style={{ color: 'crimson', marginTop: 6 }}>{validationErrors.experience_years}</div>
+							)}
+					</div>
+
+					<div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+						<label style={{ fontWeight: 600 }}>Experience Range</label>
+						<div style={{ display: 'flex', gap: '0.5rem' }}>
+							<input
+								type="number"
+								min={0}
+								value={minExperience}
+								onChange={(e) => setMinExperience(e.target.value)}
+								placeholder='e.g. 1'
+								style={{ padding: '8px 10px', borderRadius: 6, border: '1px solid #d0d7de', width: '100%' }}
+							/>
+							<input
+								type="number"
+								min={0}
+								value={maxExperience}
+								onChange={(e) => setMaxExperience(e.target.value)}
+								placeholder='e.g. 5'
+								style={{ padding: '8px 10px', borderRadius: 6, border: '1px solid #d0d7de', width: '100%' }}
+							/>
+						</div>
+						<small style={{ color: '#000000' }}>Min and max experience for filtering job listings</small>
+						{validationErrors.experience_range && (
+							<div style={{ color: 'crimson', marginTop: 6 }}>{validationErrors.experience_range}</div>
+						)}
+					</div>
+
+					<div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+						<label style={{ fontWeight: 600 }}>Locations</label>
+						<input
+							type="text"
+							value={locationsInput}
+							onChange={(e) => setLocationsInput(e.target.value)}
+							placeholder="e.g. Bengaluru, Kolkata, Hyderabad, Pune"
+							style={{ padding: '8px 10px', borderRadius: 6, border: '1px solid #d0d7de' }}
+						/>
+						<small style={{ color: '#000000' }}>Comma-separated list; used as location input on Naukri</small>
+						{validationErrors.locations && (
+							<div style={{ color: 'crimson', marginTop: 6 }}>{validationErrors.locations}</div>
+						)}
+					</div>
+				</div>
+
 				<div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-					<button className="btn btn-primary" onClick={handleStartAutomation}>
+					<button className="btn btn-primary" onClick={handleStartAutomation} style={{ flex: 1, padding: '12px 16px' }} disabled={!formValid}>
 						Start Automation
 					</button>
-					<button className="btn btn-secondary" onClick={handleLoginApi}>
+					{/* <button className="btn btn-secondary" onClick={handleLoginApi}>
 						Login
-					</button>
-					<button className="btn btn-warning" onClick={handleStopAutomation}>
+					</button> */}
+					<button className="btn btn-warning" onClick={handleStopAutomation} style={{ flex: 1, padding: '12px 16px' }} disabled={!status}>
 						Stop Automation
 					</button>
 				</div>
