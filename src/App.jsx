@@ -4,6 +4,7 @@ import AuthPage from './pages/AuthPage.jsx';
 import SignInPage from './pages/SignInPage.jsx';
 import SignUpPage from './pages/SignUpPage.jsx';
 import StartPage from './pages/StartPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import { useAutomation } from './contexts/AutomationContext.jsx';
 
 function App() {
@@ -12,6 +13,13 @@ function App() {
       <Route path="/auth" element={<AuthPage />} />
       <Route path="/auth/sign-in/*" element={<SignInPage />} />
       <Route path="/auth/sign-up/*" element={<SignUpPage />} />
+      <Route
+        path='/profile'
+        element={
+          <SignedIn>
+            <ProfilePage />
+          </SignedIn>
+        } />
       <Route
         path="/"
         element={

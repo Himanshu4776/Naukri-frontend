@@ -270,8 +270,6 @@ function StartPage({ status }) {
 		!isNaN(maxExpNumLive) && maxExpNumLive >= 0 &&
 		minExpNumLive <= maxExpNumLive
 	);
-	console.log(formValid, parsedKeywordsLive, locationsInput, expYearsNumLive, minExpNumLive, maxExpNumLive);
-	
 
 	return (
 		<div className="start-page">
@@ -305,6 +303,8 @@ function StartPage({ status }) {
 				</div>
 			</header>
 			<div className="main-content">
+				<h3>Update the User data to Answer Chatbot questions.</h3>
+				<button onClick={() => navigate('/profile')}>Update Profile Answers</button>
 				<div className="automation-fields" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', alignItems: 'start', marginBottom: '1rem', marginTop: '1rem' }}>
 					<div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
 						<label style={{ fontWeight: 600, textHeight: '1.2em' }}>Keywords</label>

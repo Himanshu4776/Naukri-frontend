@@ -282,12 +282,7 @@ button:disabled,
 
 .btn-secondary:hover {
   background: #5a6268;
-  font-size: 14px;
-  margin-top: 15px;
-  padding: 10px;
-  background: #f8d7da;
-  border-radius: 6px;
-  display: block;
+  color: white;
 }
 
 .success-message {
@@ -397,15 +392,17 @@ button:disabled,
 
 .profile-card .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
 }
 
 .profile-card .form-group label {
-  color: #eee;
-  font-size: 13px;
+  color: #eaeaea;
+  font-size: 12px;
   margin-bottom: 6px;
   display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
 }
 
 .profile-card .form-group input {
@@ -415,6 +412,8 @@ button:disabled,
   border: 1px solid rgba(255,255,255,0.12);
   background: rgba(255,255,255,0.04);
   color: #fff;
+  min-height: 40px;
+  font-size: 14px;
 }
 
 .profile-card .form-group input::placeholder {

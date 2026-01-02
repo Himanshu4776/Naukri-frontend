@@ -1,5 +1,9 @@
-function ProfilePage() {
+import React, { useState } from 'react';
+import { useAuthToken } from '../contexts/AuthContext.jsx';
+import { saveProfileAnswers } from '../services/api.js';
 
+function ProfilePage() {
+    const [logs, setLogs] = useState([]);
     const [profile, setProfile] = useState({
         ANSWER_CTC: '',
         ANSWER_LOCATION: '',
@@ -45,45 +49,46 @@ function ProfilePage() {
     const [profileError, setProfileError] = useState('');
     const [profileSuccess, setProfileSuccess] = useState('');
 
+    const { token } = useAuthToken();
+
+	const addLog = (message, type = 'info') => {
+		setLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${message}`]);
+	};
+    
+    const handleProfileUpdate = async (e) => {
+        e.preventDefault();
+        setProfileLoading(true);
+        setProfileError('');
+        setProfileSuccess('');
+
+        try {
+            if (!token) {
+                setProfileError('Not authenticated. Please sign out and sign in again.');
+                setProfileLoading(false);
+                return;
+            }
+            const { ok, status, data } = await saveProfileAnswers(profile, async () => token);
+            if (ok) {
+                setProfileSuccess('Profile answers saved successfully.');
+                addLog('Profile answers saved', 'info');
+            } else {
+                const msg = data?.detail || data?.message || `Failed to save (Status: ${status})`;
+                setProfileError(msg);
+                addLog(`Error saving profile: ${msg}`, 'error');
+            }
+        } catch (err) {
+            console.error('Error saving profile:', err);
+            setProfileError(err.message || 'Failed to save profile.');
+        } finally {
+            setProfileLoading(false);
+        }
+    }
+
     return (
         <section className="profile-card">
             <h3>Profile / Answer Map</h3>
             <p className="muted">Fill these values to save to the backend answer map.</p>
-            <form
-                onSubmit={async (e) => {
-                    e.preventDefault();
-                    setProfileLoading(true);
-                    setProfileError('');
-                    setProfileSuccess('');
-                    try {
-                        let token = null;
-                        try {
-                            token = await getToken({ template: 'Joga-Bonito' });
-                        } catch (err) {
-                            try { token = await getToken(); } catch (err2) { token = null; }
-                        }
-                        if (!token) {
-                            setProfileError('Not authenticated. Please sign out and sign in again.');
-                            setProfileLoading(false);
-                            return;
-                        }
-                        const { ok, status, data } = await saveProfileAnswers(profile, async () => token);
-                        if (ok) {
-                            setProfileSuccess('Profile answers saved successfully.');
-                            addLog('Profile answers saved', 'info');
-                        } else {
-                            const msg = data?.detail || data?.message || `Failed to save (Status: ${status})`;
-                            setProfileError(msg);
-                            addLog(`Error saving profile: ${msg}`, 'error');
-                        }
-                    } catch (err) {
-                        console.error('Error saving profile:', err);
-                        setProfileError(err.message || 'Failed to save profile.');
-                    } finally {
-                        setProfileLoading(false);
-                    }
-                }}
-            >
+            <form onSubmit={handleProfileUpdate}>
                 <div className="form-grid">
                     {Object.keys(profile).map((key) => (
                         <div className="form-group" key={key}>
