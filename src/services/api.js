@@ -102,5 +102,13 @@ export async function saveProfileAnswers(body, getAuthToken) {
   });
 }
 
+export async function getProfileAnswers(getAuthToken) {
+  return request('/api/profile-answers', {
+    method: 'GET',
+    auth: true,
+    getAuthToken
+  });
+}
+
 export default request;
 
