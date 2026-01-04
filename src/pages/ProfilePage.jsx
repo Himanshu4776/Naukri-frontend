@@ -3,6 +3,52 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthToken } from '../contexts/AuthContext.jsx';
 import { saveProfileAnswers, getProfileAnswers } from '../services/api.js';
 
+const API_TO_UI_KEY_MAP = {
+    'ctc': 'ANSWER_CTC',
+    'location': 'ANSWER_LOCATION',
+    'current ctc': 'ANSWER_CURRENT_CTC',
+    'expected ctc': 'ANSWER_EXPECTED_CTC',
+    'current salary': 'ANSWER_CURRENT_SALARY',
+    'salary expectations': 'ANSWER_SALARY_EXPECTATIONS',
+    'currently serving notice period': 'ANSWER_CURRENTLY_SERVING_NOTICE_PERIOD',
+    'notice period': 'ANSWER_NOTICE_PERIOD',
+    'are you currently working': 'ANSWER_ARE_YOU_CURRENTLY_WORKING',
+    'experience': 'ANSWER_EXPERIENCE',
+    'current company': 'ANSWER_CURRENT_COMPANY',
+    'current role': 'ANSWER_CURRENT_ROLE',
+    'highest qualification': 'ANSWER_HIGHEST_QUALIFICATION',
+    'current location': 'ANSWER_CURRENT_LOCATION',
+    'willing to relocate': 'ANSWER_WILLING_TO_RELOCATE',
+    'open to relocating': 'ANSWER_OPEN_TO_RELOCATING',
+    'skills': 'ANSWER_SKILLS',
+    'availability': 'ANSWER_AVAILABILITY',
+    'expected salary': 'ANSWER_EXPECTED_SALARY',
+    'country code': 'ANSWER_COUNTRY_CODE',
+    'have you been employed by': 'ANSWER_HAVE_YOU_BEEN_EMPLOYED_BY',
+    'if yes, employee id': 'ANSWER_IF_YES_EMPLOYEE_ID',
+    'visa type': 'ANSWER_VISA_TYPE',
+    'legally authorized': 'ANSWER_LEGALLY_AUTHORIZED',
+    'require sponsorship': 'ANSWER_REQUIRE_SPONSORSHIP',
+    'date of birth': 'ANSWER_DATE_OF_BIRTH',
+    'a career break': 'ANSWER_A_CAREER_BREAK',
+    'date of joining': 'ANSWER_DATE_OF_JOINING',
+    'consent': 'ANSWER_CONSENT',
+    'linkedin': 'ANSWER_LINKEDIN',
+    'github': 'ANSWER_GITHUB',
+    'acknowledge': 'ANSWER_ACKNOWLEDGE',
+    'visa sponsorship': 'ANSWER_VISA_SPONSORSHIP',
+    'salutation': 'ANSWER_SALUTATION',
+    'name': 'ANSWER_NAME',
+    'email': 'ANSWER_EMAIL',
+    'phone': 'ANSWER_PHONE',
+    'currently located': 'ANSWER_CURRENTLY_LOCATED'
+};
+
+const UI_TO_API_KEY_MAP = Object.entries(API_TO_UI_KEY_MAP).reduce((acc, [apiKey, uiKey]) => {
+    acc[uiKey] = apiKey;
+    return acc;
+}, {});
+
 const INITIAL_PROFILE = {
     ANSWER_CTC: '',
     ANSWER_LOCATION: '',
@@ -75,17 +121,20 @@ function ProfilePage() {
 
                 if (ok) {
                     const answers = data?.answers || {};
-                    const normalizedProfile = { ...INITIAL_PROFILE };
+                    const hydratedProfile = { ...INITIAL_PROFILE };
+
                     Object.entries(answers).forEach(([key, value]) => {
                         if (value === null || value === undefined) {
                             return;
                         }
-                        const normalizedKey = key.toUpperCase();
-                        if (normalizedKey in normalizedProfile) {
-                            normalizedProfile[normalizedKey] = value;
+                        const normalizedKey = key.trim().toLowerCase();
+                        const uiKey = API_TO_UI_KEY_MAP[normalizedKey];
+                        if (uiKey) {
+                            hydratedProfile[uiKey] = value;
                         }
                     });
-                    setProfile(normalizedProfile);
+
+                    setProfile(hydratedProfile);
                     hasFetchedRef.current = true;
                 } else {
                     const msg = data?.detail || data?.message || `Failed to load profile answers (Status: ${status})`;
@@ -124,7 +173,15 @@ function ProfilePage() {
                 setProfileLoading(false);
                 return;
             }
-            const { ok, status, data } = await saveProfileAnswers(profile, getFreshToken);
+            const apiPayload = Object.entries(profile).reduce((acc, [uiKey, value]) => {
+                const apiKey = UI_TO_API_KEY_MAP[uiKey];
+                if (apiKey) {
+                    acc[apiKey] = value;
+                }
+                return acc;
+            }, {});
+
+            const { ok, status, data } = await saveProfileAnswers(apiPayload, getFreshToken);
             if (ok) {
                 setProfileSuccess('Profile answers saved successfully.');
             } else {

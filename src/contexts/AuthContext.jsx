@@ -17,7 +17,7 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const freshToken = await getToken({ skipCache: true });
+        const freshToken = await getToken({ skipCache: true, template: 'Joga-Bonito' });
         if (active) setToken(freshToken ?? null);
       } catch (err) {
         console.error('Failed to load token', err);
@@ -39,7 +39,7 @@ export function AuthProvider({ children }) {
         setToken,
         getFreshToken: async (options = {}) => {
           try {
-            return await getToken({ skipCache: true, ...options });
+            return await getToken({ skipCache: true, template: 'Joga-Bonito', ...options });
           } catch (err) {
             console.error('Failed to refresh token on demand', err);
             return null;
