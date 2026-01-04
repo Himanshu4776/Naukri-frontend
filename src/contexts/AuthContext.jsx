@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from '@clerk/clerk-react';
 
-const AuthContext = createContext({ token: null, setToken: () => {} });
+const AuthContext = createContext({ token: null, setToken: () => {}, getFreshToken: async () => null });
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
@@ -17,7 +17,7 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const freshToken = await getToken({ skipCache: true });
+        const freshToken = await getToken({ skipCache: true, template: 'Joga-Bonito' });
         if (active) setToken(freshToken ?? null);
       } catch (err) {
         console.error('Failed to load token', err);
@@ -33,7 +33,20 @@ export function AuthProvider({ children }) {
   }, [getToken, isSignedIn, sessionId]);
 
   return (
-    <AuthContext.Provider value={{ token, setToken }}>
+    <AuthContext.Provider
+      value={{
+        token,
+        setToken,
+        getFreshToken: async (options = {}) => {
+          try {
+            return await getToken({ skipCache: true, template: 'Joga-Bonito', ...options });
+          } catch (err) {
+            console.error('Failed to refresh token on demand', err);
+            return null;
+          }
+        },
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
